@@ -1,0 +1,553 @@
+<!-- HTML template goes here -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multimodal Accessibility Translator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-icon {
+            font-size: 2.5em;
+            margin-right: 15px;
+        }
+
+        .card-title {
+            font-size: 1.5em;
+            color: #333;
+        }
+
+        .card-description {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: #e8ebff;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 1em;
+            resize: vertical;
+            margin-bottom: 15px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1em;
+            margin-bottom: 15px;
+            background: white;
+            cursor: pointer;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .result.active {
+            display: block;
+        }
+
+        .result h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .result-content {
+            color: #333;
+            line-height: 1.8;
+            white-space: pre-wrap;
+        }
+
+        audio {
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .error {
+            background: #ffe6e6;
+            color: #cc0000;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .error.active {
+            display: block;
+        }
+
+        .download-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 50px;
+            opacity: 0.8;
+        }
+
+        .asl-gloss {
+            font-family: monospace;
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-size: 1.1em;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌐 Multimodal Accessibility Translator</h1>
+            <p>Making content accessible across visual, hearing, and cognitive modalities</p>
+            <a href="/results" style="color: white;">View Evaluation Results →</a>
+        </header>
+
+        <div class="card-grid">
+            <!-- Image to Audio Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">🖼️</div>
+                    <h2 class="card-title">Image to Audio</h2>
+                </div>
+                <p class="card-description">
+                    Upload an image and get audio descriptions at different detail levels for visually impaired users.
+                </p>
+                
+                <div class="upload-area" id="imageUpload" onclick="document.getElementById('imageInput').click()">
+                    <p>📤 Click or drag image here</p>
+                    <small>Supports: JPG, PNG, GIF, BMP</small>
+                </div>
+                <input type="file" id="imageInput" accept="image/*" onchange="previewImage(this)">
+                
+                <img id="imagePreview" class="preview-image" style="display: none;">
+                
+                <select id="detailLevel">
+                    <option value="brief">Brief Description</option>
+                    <option value="standard" selected>Standard Description</option>
+                    <option value="detailed">Detailed Description</option>
+                </select>
+                
+                <button onclick="processImage()" id="imageBtn">Generate Description & Audio</button>
+                
+                <div class="loading" id="imageLoading">
+                    <div class="spinner"></div>
+                    <p>Processing image...</p>
+                </div>
+                
+                <div class="error" id="imageError"></div>
+                
+                <div class="result" id="imageResult">
+                    <h3>Description:</h3>
+                    <div class="result-content" id="imageDescription"></div>
+                    <audio controls id="audioPlayer"></audio>
+                </div>
+            </div>
+
+            <!-- Text to Sign Language Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">🤟</div>
+                    <h2 class="card-title">Text to Sign Language</h2>
+                </div>
+                <p class="card-description">
+                    Convert English text to American Sign Language (ASL) format with detailed signing instructions.
+                </p>
+                
+                <textarea id="signText" placeholder="Enter text to convert to sign language..."></textarea>
+                
+                <button onclick="processSignLanguage()" id="signBtn">Convert to ASL</button>
+                
+                <div class="loading" id="signLoading">
+                    <div class="spinner"></div>
+                    <p>Converting to ASL...</p>
+                </div>
+                
+                <div class="error" id="signError"></div>
+                
+                <div class="result" id="signResult">
+                    <h3>ASL Translation:</h3>
+                    <div class="result-content" id="signTranslation"></div>
+                </div>
+            </div>
+
+            <!-- Text to Visual Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">📊</div>
+                    <h2 class="card-title">Complex Text to Visual</h2>
+                </div>
+                <p class="card-description">
+                    Transform complex text concepts into simplified visual diagrams and infographics.
+                </p>
+                
+                <textarea id="visualText" placeholder="Enter complex text to visualize..."></textarea>
+                
+                <button onclick="processTextToVisual()" id="visualBtn">Create Visual Diagram</button>
+                
+                <div class="loading" id="visualLoading">
+                    <div class="spinner"></div>
+                    <p>Generating visual diagram...</p>
+                </div>
+                
+                <div class="error" id="visualError"></div>
+                
+                <div class="result" id="visualResult">
+                    <h3>Visual Diagram:</h3>
+                    <img id="visualDiagram" class="preview-image" style="display: none;">
+                    <h3 style="margin-top: 20px;">Structure & Explanation:</h3>
+                    <div class="result-content" id="visualStructure"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Image Upload and Preview
+        function previewImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('imagePreview');
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // Drag and drop for image upload
+        const uploadArea = document.getElementById('imageUpload');
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            document.getElementById('imageInput').files = e.dataTransfer.files;
+            previewImage(document.getElementById('imageInput'));
+        });
+
+        // Process Image to Audio
+        async function processImage() {
+            const fileInput = document.getElementById('imageInput');
+            const detailLevel = document.getElementById('detailLevel').value;
+            
+            if (!fileInput.files[0]) {
+                showError('imageError', 'Please select an image first');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('image', fileInput.files[0]);
+            formData.append('detail_level', detailLevel);
+
+            showLoading('imageLoading', 'imageBtn', 'imageResult', 'imageError');
+
+            try {
+                const response = await fetch('/api/image-to-audio', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('imageDescription').textContent = data.description;
+                    document.getElementById('audioPlayer').src = `/api/download/${data.audio_file}`;
+                    showResult('imageResult', 'imageLoading');
+                } else {
+                    showError('imageError', data.error);
+                    hideLoading('imageLoading', 'imageBtn');
+                }
+            } catch (error) {
+                showError('imageError', 'Error processing image: ' + error.message);
+                hideLoading('imageLoading', 'imageBtn');
+            }
+        }
+
+        // Process Text to Sign Language
+        async function processSignLanguage() {
+            const text = document.getElementById('signText').value.trim();
+            
+            if (!text) {
+                showError('signError', 'Please enter text to convert');
+                return;
+            }
+
+            showLoading('signLoading', 'signBtn', 'signResult', 'signError');
+
+            try {
+                const response = await fetch('/api/text-to-sign', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ text })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('signTranslation').innerHTML = 
+                        formatASLTranslation(data.asl_translation);
+                    showResult('signResult', 'signLoading');
+                } else {
+                    showError('signError', data.error);
+                    hideLoading('signLoading', 'signBtn');
+                }
+            } catch (error) {
+                showError('signError', 'Error converting to ASL: ' + error.message);
+                hideLoading('signLoading', 'signBtn');
+            }
+        }
+
+        // Process Text to Visual
+        async function processTextToVisual() {
+            const text = document.getElementById('visualText').value.trim();
+            
+            if (!text) {
+                showError('visualError', 'Please enter text to visualize');
+                return;
+            }
+
+            showLoading('visualLoading', 'visualBtn', 'visualResult', 'visualError');
+
+            try {
+                const response = await fetch('/api/text-to-visual', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ text })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const diagram = document.getElementById('visualDiagram');
+                    diagram.src = data.image_url;
+                    diagram.style.display = 'block';
+                    document.getElementById('visualStructure').textContent = data.diagram_structure;
+                    showResult('visualResult', 'visualLoading');
+                } else {
+                    showError('visualError', data.error);
+                    hideLoading('visualLoading', 'visualBtn');
+                }
+            } catch (error) {
+                showError('visualError', 'Error creating visual: ' + error.message);
+                hideLoading('visualLoading', 'visualBtn');
+            }
+        }
+
+        // Helper Functions
+        function showLoading(loadingId, btnId, resultId, errorId) {
+            document.getElementById(loadingId).classList.add('active');
+            document.getElementById(btnId).disabled = true;
+            document.getElementById(resultId).classList.remove('active');
+            document.getElementById(errorId).classList.remove('active');
+        }
+
+        function hideLoading(loadingId, btnId) {
+            document.getElementById(loadingId).classList.remove('active');
+            document.getElementById(btnId).disabled = false;
+        }
+
+        function showResult(resultId, loadingId) {
+            document.getElementById(resultId).classList.add('active');
+            document.getElementById(loadingId).classList.remove('active');
+            document.getElementById(loadingId.replace('Loading', 'Btn')).disabled = false;
+        }
+
+        function showError(errorId, message) {
+            const errorEl = document.getElementById(errorId);
+            errorEl.textContent = message;
+            errorEl.classList.add('active');
+        }
+
+        function formatASLTranslation(translation) {
+            // Format ASL translation with proper styling
+            return translation.replace(/ASL GLOSS:(.*?)(?=\n\n|\n[A-Z]|$)/gs, 
+                '<div class="asl-gloss">$1</div>');
+        }
+    </script>
+</body>
+</html>

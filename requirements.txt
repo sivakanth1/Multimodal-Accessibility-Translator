@@ -1,0 +1,13 @@
+# requirements.txt
+openai>=1.0.0
+crewai>=0.1.0
+langchain-openai>=0.0.2
+flask>=2.3.0
+pillow>=10.0.0
+opencv-python>=4.8.0
+pydub>=0.25.1
+beautifulsoup4>=4.12.0
+nltk>=3.8.0
+textstat>=0.7.3
+numpy>=1.24.0
+python-dotenv>=1.0.0

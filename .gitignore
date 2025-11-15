@@ -1,0 +1,70 @@
+# ================================
+# Python Cache / Build Artifacts
+# ================================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+
+# ================================
+# Virtual Environment
+# ================================
+.env
+.venv/
+venv/
+ENV/
+env/
+
+# ================================
+# API Keys / Environment Files
+# ================================
+.env
+
+# ================================
+# Project Outputs
+# ================================
+outputs/*.mp3
+outputs/*.wav
+outputs/*.ogg
+outputs/*.png
+outputs/*.jpg
+outputs/*.jpeg
+
+# ================================
+# Uploaded Test Images
+# ================================
+uploads/*
+
+# ================================
+# Evaluation & Results
+# ================================
+results/test_results.json
+results/clean_summary.json
+
+# ================================
+# Cache & Temporary Data
+# ================================
+*.log
+*.tmp
+*.cache
+.cache/
+crewai_traces/
+crewai_logs/
+
+# ================================
+# OS / Editor Junk Files
+# ================================
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ================================
+# Jupyter / Notebook
+# ================================
+.ipynb_checkpoints/

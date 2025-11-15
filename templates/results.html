@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluation Results</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 { color: #667eea; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #667eea;
+            color: white;
+        }
+        .back-link {
+            display: inline-block;
+            margin: 20px 0;
+            padding: 10px 20px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <a href="/" class="back-link">← Back to Home</a>
+    <h1>Evaluation Results</h1>
+    <div id="results">Loading...</div>
+
+    <script>
+        fetch('/api/get-test-results')
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    let html = '<table><tr><th>#</th><th>Input</th><th>Vocabulary</th><th>Reading Ease</th><th>Grade Level</th></tr>';
+                    data.results.forEach(item => {
+                        html += `<tr>
+                            <td>${item.test_case}</td>
+                            <td>${item.input}</td>
+                            <td>${item.vocabulary_size}</td>
+                            <td>${item.reading_ease}</td>
+                            <td>${item.grade_level}</td>
+                        </tr>`;
+                    });
+                    html += '</table>';
+                    document.getElementById('results').innerHTML = html;
+                } else {
+                    document.getElementById('results').innerHTML = '<p>No results found. Run tests first.</p>';
+                }
+            });
+    </script>
+</body>
+</html>
