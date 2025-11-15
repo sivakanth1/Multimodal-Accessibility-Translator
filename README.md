@@ -97,7 +97,7 @@ Each pipeline independently triggers the required subset of agents for optimal p
 
 ### 1. Clone Project
 ```bash
-git clone https://github.com/yourusername/multimodal-accessibility-translator.git
+git clone https://github.com/sivakanth1/Multimodal-Accessibility-Translator.git
 cd multimodal-accessibility-translator
 ```
 
